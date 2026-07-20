@@ -5,6 +5,14 @@ The main scale-up lives in
 The source is deliberately commented as executable research documentation.
 This note provides the shortest path through it.
 
+Historical scope: the periodic FFT layer, log-determinant, and inverse follow
+Hoogeboom et al. (2019). Frequency-domain natural-gradient learning for
+convolutional demixing filters is older still. This experiment asks a narrower
+implementation question: does the relative-gradient specialization agree with
+the dense restricted formula, and how does it behave against a projected
+Euclidean direction under the same line search? See
+[PRIOR_ART.md](PRIOR_ART.md).
+
 ## 1. The object being optimized
 
 `ExperimentConfig` records every reproducibility choice. The default tensor has
@@ -85,6 +93,10 @@ agreement to numerical precision.
 is no optimizer-specific learning-rate schedule. The directional derivative is
 computed with the exact autodiff kernel gradient, so every accepted step has a
 verified first-order decrease.
+
+This isolates the two directions inside this experiment. It is not a
+performance comparison against the Adamax optimizer or nonlinear architecture
+used by Hoogeboom et al.
 
 ## 7. What is measured
 

@@ -1,4 +1,4 @@
-# A candidate convolutional relative-gradient extension
+# A convolutional relative-gradient specialization
 
 ## Executive result
 
@@ -183,27 +183,37 @@ log-determinant with the circular FFT expression gave:
 The mismatch is not a small numerical artifact; it becomes large as spatial
 coupling grows.
 
-## What appears publishable versus already known
+## Prior-art boundary
 
 Already known:
 
 - periodic convolutions are Fourier block-diagonalizable;
 - their determinant and inverse can be handled frequency by frequency;
 - zero-padded invertible convolutions can instead be built from structured
-  autoregressive or masked factors.
+  autoregressive or masked factors;
+- natural and relative-gradient learning rules for convolutional FIR filters
+  have a long history in convolutive ICA and blind deconvolution;
+- relative optimization has also been applied to 2-D blind image
+  deconvolution;
+- frequency-domain criteria pulled back to time-domain filter coefficients
+  provide particularly close prior art for compact-support metrics.
 
-Potential extension worth developing:
+What this note contributes as a reproducible synthesis:
 
-- identify invertible full circular convolutions as the relevant matrix Lie
-  subgroup for the paper's relative-gradient method;
-- derive the exact projected relative gradient above;
-- show its cross-correlation/frequency implementation without image-sized
-  Jacobians or inverses;
-- characterize compact-support training as constrained optimization rather
-  than claiming that the unconstrained update preserves \(k\times k\) support.
+- it identifies the exact restricted matrix formula for the periodic
+  normalizing-flow layer;
+- it checks the projected dense update against its direct frequency
+  implementation;
+- it makes the compact-support closure issue explicit;
+- it provides controlled linear-Gaussian experiments in normalizing-flow
+  notation.
 
 This should not be presented as a new determinant trick. The plausible new
-piece is the relative-gradient restriction and its efficient implementation.
+piece initially considered was the relative-gradient restriction and its
+efficient implementation, but the wider signal-processing literature gives
+strong conceptual and algorithmic precedent. A publication-level novelty claim
+would require a formal comparison against that literature. See
+[`PRIOR_ART.md`](../PRIOR_ART.md).
 
 ## Next experimental step
 
@@ -232,3 +242,13 @@ constraints, but do not yet show an empirical modeling advantage.
   layers*](https://proceedings.mlr.press/v48/grosse16.html), relevant context
   for convolutional natural-gradient approximations but a different
   construction.
+- Amari, Douglas, Cichocki, and Yang,
+  [*Multichannel Blind Deconvolution and Equalization Using the Natural
+  Gradient*](https://doi.org/10.1109/SPAWC.1997.630083).
+- Bronstein, Bronstein, Zibulevsky, and Zeevi,
+  [*Fast Relative Newton Algorithm for Blind Deconvolution of
+  Images*](https://vista.cs.technion.ac.il/wp-content/uploads/2018/10/BroBroZibZeeICIP04-1.pdf).
+- Gunther and Moon,
+  [*A Natural Gradient Algorithm for Multichannel Blind Deconvolution:
+  Frequency Domain Criteria and Time Domain
+  Updates*](https://doi.org/10.1109/DSPWS.2006.265429).

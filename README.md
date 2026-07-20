@@ -2,8 +2,17 @@
 
 [![reproducibility](https://github.com/fissoreg/convolutional-relative-gradient-experiments/actions/workflows/ci.yml/badge.svg)](https://github.com/fissoreg/convolutional-relative-gradient-experiments/actions/workflows/ci.yml)
 
-Reproducible numerical evidence for extending relative-gradient optimization
-to invertible convolutions.
+Reproducible experiments translating relative-gradient optimization to
+periodic invertible convolutions.
+
+This is **not a new invertible-convolution architecture**. The periodic layer,
+Fourier block decomposition, exact log-determinant, and blockwise inverse are
+from Hoogeboom, van den Berg, and Welling (2019). Natural and relative
+optimization of convolutional filters also has substantial earlier precedent
+in convolutive ICA and blind deconvolution. The repository's role is to connect
+these lines of work in normalizing-flow notation, verify the implementation,
+and provide controlled optimizer experiments. See the
+[prior-art and novelty audit](PRIOR_ART.md).
 
 This repository accompanies the research note
 **“Jacobians, Global Invertibility, and a Convolutional Relative Gradient”**.
@@ -48,6 +57,10 @@ The compact-support result uses the exact natural gradient induced by the
 relative metric on the supported kernel coordinates. A naive full relative
 step followed by truncation is not guaranteed to be a descent direction,
 because compact support is not closed under convolution.
+
+These are controlled synthetic results, not a comparison with Hoogeboom et
+al.'s complete flow architecture or Adamax training. They establish neither a
+new convolutional layer nor a first convolutional natural-gradient algorithm.
 
 ## Reproduce everything
 
@@ -172,12 +185,26 @@ image flows or natural-image datasets. The next scale-up is to insert the
 frequency-block update into a nonlinear flow architecture and test standard
 image-density benchmarks.
 
+The historical scope is equally important. The FFT layer operations reproduce
+Hoogeboom et al.'s periodic convolution. The relative update specializes the
+2020 matrix method to that established layer, while older convolutive-ICA and
+blind-deconvolution papers provide strong precedent for natural/relative
+optimization of FIR filters. Accordingly, this repository should be cited as a
+reproducible synthesis and implementation, not as proof of architectural or
+algorithmic priority.
+
 ## References
 
 - Gresele, Fissore, Javaloy, Schölkopf, and Hyvärinen (2020),
   [Relative gradient optimization of the Jacobian term in unsupervised deep learning](https://arxiv.org/abs/2006.15090).
 - Hoogeboom, van den Berg, and Welling (2019),
   [Emerging Convolutions for Generative Normalizing Flows](https://proceedings.mlr.press/v97/hoogeboom19a.html).
+- Amari, Douglas, Cichocki, and Yang (1997),
+  [Multichannel Blind Deconvolution and Equalization Using the Natural Gradient](https://doi.org/10.1109/SPAWC.1997.630083).
+- Bronstein, Bronstein, Zibulevsky, and Zeevi (2004),
+  [Fast Relative Newton Algorithm for Blind Deconvolution of Images](https://vista.cs.technion.ac.il/wp-content/uploads/2018/10/BroBroZibZeeICIP04-1.pdf).
+- Gunther and Moon (2006),
+  [A Natural Gradient Algorithm for Multichannel Blind Deconvolution: Frequency Domain Criteria and Time Domain Updates](https://doi.org/10.1109/DSPWS.2006.265429).
 - Papamakarios et al. (2021),
   [Normalizing Flows for Probabilistic Modeling and Inference](https://www.jmlr.org/papers/v22/19-1028.html).
 

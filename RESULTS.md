@@ -1,5 +1,11 @@
 # Empirical results
 
+These results concern a controlled optimizer comparison. The periodic
+convolution, FFT log-determinant, and inverse reproduce Hoogeboom et al.
+(2019), and convolutional natural/relative optimization has older
+signal-processing precedents. See [PRIOR_ART.md](PRIOR_ART.md) for the
+component-by-component audit.
+
 ## Main finding
 
 Relative/natural optimization changes convergence, not the optimum. Whenever
@@ -81,6 +87,10 @@ make test
 The follow-up replaces the 24-dimensional matrices with a real, four-channel
 `16 x 16` circular convolution. The implied dense Jacobian is `1024 x 1024`,
 but the implementation stores only 256 complex `4 x 4` frequency blocks.
+
+This is a scale-up of the repository's controlled linear-Gaussian optimizer
+test, not beyond the nonlinear real-image experiments in Hoogeboom et al. and
+not a comparison with their Adamax training setup.
 
 The true convolution has condition number `17.909`. Three fixed seeds use 512
 training and 512 test images each.

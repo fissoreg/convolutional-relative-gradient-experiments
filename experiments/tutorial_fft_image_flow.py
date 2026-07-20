@@ -5,6 +5,16 @@ This file is intentionally written as executable research documentation.  The
 central objects have the same names as the mathematics in the report, and the
 comments explain *why* each operation is present.
 
+Prior-art boundary
+------------------
+The periodic convolutional layer, Fourier block decomposition, exact
+log-determinant, and blockwise inverse follow Hoogeboom, van den Berg, and
+Welling (2019), "Emerging Convolutions for Generative Normalizing Flows."
+Natural/relative-gradient learning of convolutive demixing filters also has
+older signal-processing precedents.  This file is a transparent specialization
+and verification in normalizing-flow notation; it does not claim a new layer
+or the first convolutional natural-gradient algorithm.  See ``PRIOR_ART.md``.
+
 Model
 -----
 We fit a linear normalizing flow on image-shaped tensors:
@@ -272,7 +282,11 @@ def ordinary_projected_direction(
 
 
 def relative_direction(images: Tensor, kernel: Tensor) -> Tensor:
-    """Compute the exact convolutional relative gradient in Fourier blocks."""
+    """Compute the chosen relative-metric direction in Fourier blocks.
+
+    This is the periodic-flow specialization tested in this repository, not a
+    claim of historical priority over convolutive-ICA natural gradients.
+    """
 
     image_spectra = torch.fft.fft2(images, dim=(-2, -1), norm="ortho")
     frequency_blocks = kernel_to_frequency_blocks(kernel)

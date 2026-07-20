@@ -27,3 +27,25 @@ jobs:
             --steps 80 \
             --seeds 1 \
             --output /tmp/modeling_smoke.json
+
+  fft-scaleup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned scale-up dependencies
+        run: pip install -r requirements-scaleup.txt
+      - name: FFT and dense-reference tests
+        run: make scaleup-test SCALEUP_PYTHON=python3
+      - name: Multichannel image-flow smoke test
+        run: |
+          python3 experiments/tutorial_fft_image_flow.py \
+            --channels 2 \
+            --image-size 4 \
+            --training-samples 32 \
+            --test-samples 32 \
+            --seeds 1 \
+            --steps 5 \
+            --output /tmp/fft_image_flow_smoke.json

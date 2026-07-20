@@ -75,3 +75,35 @@ Run:
 ```bash
 make test
 ```
+
+## Multichannel 2D FFT scale-up
+
+The follow-up replaces the 24-dimensional matrices with a real, four-channel
+`16 x 16` circular convolution. The implied dense Jacobian is `1024 x 1024`,
+but the implementation stores only 256 complex `4 x 4` frequency blocks.
+
+The true convolution has condition number `17.909`. Three fixed seeds use 512
+training and 512 test images each.
+
+| Optimizer | Iterations | Shared 99% target | Test NLL / dim | Frequency precision error | Inverse error | Wall time (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary projected | 200 (cap) | 67 | 1.432003 | 0.14623 | 3.23e-16 | 13.475 |
+| Relative | 16 | 8 | 1.430360 | 0.09002 | 3.48e-16 | 1.364 |
+
+The ordinary method reaches the shared 99% objective threshold, but does not
+meet the convergence tolerance before the 200-step ceiling. The relative method
+converges in 16 iterations. Both retain machine-precision inverse round trips.
+
+Five scale-up tests independently verify:
+
+- spatial-kernel to frequency-block round trips;
+- convolution followed by exact blockwise inversion;
+- the Fourier log-determinant against an explicit dense Jacobian;
+- first-order descent of the relative direction;
+- the complete Fourier direction against the dense `P(G A^T) A` formula.
+
+Run with:
+
+```bash
+make scaleup
+```

@@ -1,0 +1,29 @@
+name: reproducibility
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  numerical-checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit tests
+        run: make test
+      - name: Algebraic checks
+        run: python3 experiments/algebraic_checks.py > /tmp/algebraic_checks.json
+      - name: Modeling smoke test
+        run: |
+          python3 experiments/modeling_benchmarks.py \
+            --dimension 12 \
+            --samples 256 \
+            --steps 80 \
+            --seeds 1 \
+            --output /tmp/modeling_smoke.json

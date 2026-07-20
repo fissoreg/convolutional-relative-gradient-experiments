@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jacobians, Global Invertibility, and a Convolutional Relative Gradient</title>
+  <style>
+    :root {
+      --ink: #15233b;
+      --muted: #5b677a;
+      --paper: #fbfaf7;
+      --navy: #102a43;
+      --blue: #2f6fed;
+      --teal: #0e9f9a;
+      --teal-soft: #dff5f1;
+      --gold: #f0b44d;
+      --gold-soft: #fff3d8;
+      --coral: #e7655b;
+      --coral-soft: #fde9e6;
+      --line: #d9e0e8;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: #dfe5eb;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 10.2pt;
+      line-height: 1.43;
+    }
+
+    @page { size: A4; margin: 0; }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      margin: 10mm auto;
+      padding: 15mm 16mm 15mm;
+      overflow: hidden;
+      background: var(--paper);
+      page-break-after: always;
+      box-shadow: 0 12px 36px rgba(16, 42, 67, 0.18);
+    }
+
+    .page:last-child { page-break-after: auto; }
+
+    @media print {
+      body { background: transparent; }
+      .page { margin: 0; box-shadow: none; }
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 5mm;
+      font-size: 29pt;
+      line-height: 1.04;
+      letter-spacing: -0.8px;
+    }
+    h2 {
+      margin-bottom: 3.5mm;
+      font-size: 20pt;
+      line-height: 1.12;
+      letter-spacing: -0.35px;
+    }
+    h3 {
+      margin-bottom: 1.5mm;
+      font-size: 11.5pt;
+      line-height: 1.2;
+    }
+    p { margin-bottom: 3mm; }
+    strong { font-weight: 750; }
+    a { color: var(--blue); text-decoration: none; }
+
+    .eyebrow {
+      margin-bottom: 3mm;
+      color: var(--teal);
+      font-size: 8.2pt;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .deck {
+      max-width: 165mm;
+      color: var(--muted);
+      font-size: 13pt;
+      line-height: 1.35;
+    }
+
+    .footer {
+      position: absolute;
+      left: 16mm;
+      right: 16mm;
+      bottom: 7mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 0.3mm solid var(--line);
+      padding-top: 2.2mm;
+      color: #7c8797;
+      font-size: 7.5pt;
+    }
+
+    .footer.light {
+      border-top-color: rgba(255,255,255,0.22);
+      color: rgba(255,255,255,0.7);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+    .align-center { align-items: center; }
+    .mt-2 { margin-top: 2mm; }
+    .mt-4 { margin-top: 4mm; }
+    .mt-6 { margin-top: 6mm; }
+    .mb-0 { margin-bottom: 0; }
+    .small { font-size: 8.6pt; }
+    .tiny { font-size: 7.5pt; }
+    .muted { color: var(--muted); }
+
+    .card {
+      border: 0.3mm solid var(--line);
+      border-radius: 3mm;
+      padding: 4mm;
+      background: var(--white);
+    }
+    .card.teal { border-color: #a5ded8; background: var(--teal-soft); }
+    .card.gold { border-color: #f2d38f; background: var(--gold-soft); }
+    .card.coral { border-color: #f3bbb5; background: var(--coral-soft); }
+    .card.dark { border-color: #193e61; background: var(--navy); color: var(--white); }
+
+    .callout {
+      border-left: 1.4mm solid var(--teal);
+      border-radius: 1.5mm;
+      padding: 3.5mm 4mm;
+      background: var(--teal-soft);
+    }
+    .callout.coral { border-left-color: var(--coral); background: var(--coral-soft); }
+    .callout.gold { border-left-color: var(--gold); background: var(--gold-soft); }
+
+    .tag {
+      display: inline-block;
+      border-radius: 20mm;
+      padding: 1.2mm 2.6mm;
+      background: #e8eef8;
+      color: #355071;
+      font-size: 7.7pt;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+    }
+    .tag.good { background: var(--teal-soft); color: #08716e; }
+    .tag.warn { background: var(--gold-soft); color: #8d5a00; }
+    .tag.bad { background: var(--coral-soft); color: #a43630; }
+
+    .formula {
+      margin: 3mm 0;
+      border: 0.3mm solid #cbd5e1;
+      border-radius: 2.5mm;
+      padding: 3.2mm 4mm;
+      background: #f6f8fb;
+      color: #14243c;
+      font-family: "STIX Two Text", "Times New Roman", serif;
+      font-size: 12pt;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .formula.large { padding: 5mm; font-size: 16pt; }
+    .formula.compact { margin: 2mm 0; padding: 2mm 3mm; font-size: 10.5pt; }
+
+    .matrix {
+      position: relative;
+      display: inline-grid;
+      gap: 1.4mm 2.4mm;
+      padding: 2mm 3.5mm;
+      vertical-align: middle;
+      font-family: "STIX Two Text", "Times New Roman", serif;
+      font-size: 9.5pt;
+      text-align: center;
+    }
+    .matrix::before, .matrix::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1.6mm;
+      border-top: 0.35mm solid currentColor;
+      border-bottom: 0.35mm solid currentColor;
+    }
+    .matrix::before { left: 0; border-left: 0.35mm solid currentColor; }
+    .matrix::after { right: 0; border-right: 0.35mm solid currentColor; }
+    .m4 { grid-template-columns: repeat(4, 1fr); }
+    .m5 { grid-template-columns: repeat(5, 1fr); }
+    .hi-a { color: var(--blue); font-weight: 800; }
+    .hi-b { color: var(--coral); font-weight: 800; }
+    .hi-c { color: var(--teal); font-weight: 800; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 9mm 1fr;
+      gap: 3mm;
+      margin-bottom: 3mm;
+    }
+    .step-num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 8mm;
+      height: 8mm;
+      border-radius: 50%;
+      background: var(--navy);
+      color: white;
+      font-size: 9pt;
+      font-weight: 800;
+    }
+
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2mm;
+      margin: 3mm 0;
+    }
+    .flow-box {
+      min-width: 26mm;
+      border: 0.3mm solid var(--line);
+      border-radius: 2mm;
+      padding: 3mm;
+      background: white;
+      text-align: center;
+    }
+    .flow-arrow { color: var(--blue); font-size: 18pt; font-weight: 800; }
+
+    .divider {
+      width: 100%;
+      height: 0.3mm;
+      margin: 4mm 0;
+      background: var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.6pt;
+    }
+    th {
+      padding: 2.2mm 2.4mm;
+      background: #eaf0f6;
+      color: #38516c;
+      font-size: 7.5pt;
+      letter-spacing: 0.35px;
+      text-align: left;
+      text-transform: uppercase;
+    }
+    td {
+      border-bottom: 0.25mm solid var(--line);
+      padding: 2.1mm 2.4mm;
+      vertical-align: top;
+    }
+    td.number {
+      min-width: 20mm;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-align: right;
+    }
+
+    .metric {
+      border-radius: 2.5mm;
+      padding: 3.5mm;
+      background: #edf2f8;
+    }
+    .metric .value {
+      display: block;
+      margin-bottom: 0.5mm;
+      color: var(--navy);
+      font-size: 17pt;
+      font-weight: 850;
+      line-height: 1;
+    }
+    .metric .label { color: var(--muted); font-size: 7.8pt; line-height: 1.25; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 23mm 1fr 15mm;
+      align-items: center;
+      gap: 2.5mm;
+      margin-bottom: 2.5mm;
+      font-size: 8pt;
+    }
+    .bar-track {
+      height: 5mm;
+      overflow: hidden;
+      border-radius: 5mm;
+      background: #e8edf3;
+    }
+    .bar { height: 100%; border-radius: inherit; background: var(--blue); }
+    .bar.coral { background: var(--coral); }
+    .bar.gold { background: var(--gold); }
+    .bar.teal { background: var(--teal); }
+
+    .cover {
+      padding: 18mm 17mm;
+      background:
+        radial-gradient(circle at 86% 14%, rgba(14,159,154,0.35), transparent 32%),
+        radial-gradient(circle at 12% 84%, rgba(47,111,237,0.28), transparent 36%),
+        var(--navy);
+      color: var(--white);
+    }
+    .cover .eyebrow { color: #73e1d7; }
+    .cover .deck { color: #d5e2ee; }
+    .cover h1 { max-width: 172mm; font-size: 33pt; }
+    .cover-tldr {
+      margin-top: 10mm;
+      border: 0.35mm solid rgba(255,255,255,0.22);
+      border-radius: 4mm;
+      padding: 5mm;
+      background: rgba(255,255,255,0.07);
+    }
+    .cover-tldr h2 { margin-bottom: 3mm; color: #73e1d7; font-size: 14pt; }
+    .cover-tldr ul { margin: 0; padding-left: 5mm; }
+    .cover-tldr li { margin-bottom: 2mm; color: #f2f7fb; }
+    .cover-meta {
+      position: absolute;
+      left: 17mm;
+      bottom: 18mm;
+      color: #b9c9d8;
+      font-size: 8.5pt;
+    }
+
+    .concept-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5mm;
+      margin: 5mm 0;
+    }
+    .concept {
+      min-height: 50mm;
+      border-radius: 3mm;
+      padding: 4mm;
+      background: white;
+      border: 0.3mm solid var(--line);
+    }
+    .concept.good { border-top: 2mm solid var(--teal); }
+    .concept.bad { border-top: 2mm solid var(--coral); }
+
+    .point-map {
+      position: relative;
+      height: 50mm;
+      border-radius: 3mm;
+      background: linear-gradient(90deg, #eff4f8 0 48%, #dce6f0 48% 52%, #eff4f8 52%);
+    }
+    .dot {
+      position: absolute;
+      width: 5mm;
+      height: 5mm;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 1.2mm rgba(47,111,237,0.12);
+    }
+    .dot.target { background: var(--coral); box-shadow: 0 0 0 1.2mm rgba(231,101,91,0.13); }
+    .arrow-line {
+      position: absolute;
+      height: 0.55mm;
+      transform-origin: left center;
+      background: #7890aa;
+    }
+    .arrow-line::after {
+      content: "";
+      position: absolute;
+      right: -0.5mm;
+      top: -1.2mm;
+      border-left: 2.2mm solid #7890aa;
+      border-top: 1.35mm solid transparent;
+      border-bottom: 1.35mm solid transparent;
+    }
+
+    .matrix-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      min-height: 57mm;
+      border: 0.3mm solid var(--line);
+      border-radius: 3mm;
+      padding: 4mm;
+      background: white;
+    }
+
+    .freq-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2mm;
+    }
+    .freq {
+      border: 0.3mm solid #b8cadb;
+      border-radius: 1.6mm;
+      padding: 2mm 1mm;
+      background: #edf4fa;
+      text-align: center;
+      font-family: "STIX Two Text", "Times New Roman", serif;
+      font-size: 8pt;
+    }
+
+    .support {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 0.9mm;
+      margin: 3mm 0;
+    }
+    .support span {
+      height: 8mm;
+      border-radius: 1mm;
+      background: #e7edf3;
+    }
+    .support .active { background: var(--teal); }
+    .support .leak { background: var(--gold); }
+
+    .reference {
+      margin-bottom: 2.2mm;
+      padding-left: 4mm;
+      text-indent: -4mm;
+      color: #44566c;
+      font-size: 8pt;
+    }
+  </style>
+</head>
+<body>
+
+  <section class="page cover">
+    <div class="eyebrow">Technical note / 20 July 2026</div>
+    <h1>Jacobians, global invertibility, and a convolutional relative gradient</h1>
+    <p class="deck">A visual audit of what a non-zero Jacobian determinant really guarantees, why the 2020 neural-network construction is safe, and how its relative-gradient method extends to circular convolutions.</p>
+
+    <div class="cover-tldr">
+      <h2>TL;DR</h2>
+      <ul>
+        <li><strong>Non-zero Jacobian everywhere is local information.</strong> By itself, it does not guarantee a globally one-to-one map.</li>
+        <li><strong>The Papamakarios argument is sound despite a risky sentence.</strong> Global invertibility was already constructed recursively from conditional CDFs before the Jacobian was used.</li>
+        <li><strong>Our 2020 model is also safe.</strong> Every layer has an explicit global inverse: an invertible square matrix followed by an invertible scalar nonlinearity.</li>
+        <li><strong>The convolutional extension is exact for full circular kernels.</strong> FFTs split the layer into small channel matrices, and the restricted relative gradient is a projected Lie-group update.</li>
+        <li><strong>Two caveats are real.</strong> Zero padding breaks exact FFT determinant factorization; compact kernel support is not preserved without projection.</li>
+      </ul>
+    </div>
+
+    <div class="cover-meta">
+      Prepared by Sol, an AI research assistant, for Giancarlo Fissore and Luigi Gresele<br>
+      Includes reproducible dependency-free numerical experiments
+    </div>
+    <div class="footer light"><span>Research note</span><span>01 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Part I - the logical distinction</div>
+    <h2>One determinant, two very different claims</h2>
+    <p class="deck">The inverse function theorem is a local theorem. Normalizing flows need a global bijection.</p>
+
+    <div class="concept-pair">
+      <div class="concept good">
+        <span class="tag good">What det J != 0 gives</span>
+        <h3 class="mt-4">Local diffeomorphism</h3>
+        <div class="formula compact">det J<sub>F</sub>(x) != 0</div>
+        <p>Near each point <em>x</em>, there are neighborhoods on which <em>F</em> has a differentiable inverse.</p>
+        <p class="small muted mb-0">No folds or collisions can occur infinitesimally close to that point.</p>
+      </div>
+      <div class="concept bad">
+        <span class="tag bad">What it does not give</span>
+        <h3 class="mt-4">Global one-to-one behavior</h3>
+        <div class="formula compact">F(x<sub>1</sub>) = F(x<sub>2</sub>) &nbsp;may hold for&nbsp; x<sub>1</sub> != x<sub>2</sub></div>
+        <p>Distant regions can still reach the same output, even when every local derivative is nonsingular.</p>
+        <p class="small muted mb-0">Extra global structure is required: an explicit inverse, monotonicity, properness, contraction, or another global theorem.</p>
+      </div>
+    </div>
+
+    <div class="point-map">
+      <div class="dot" style="left:18mm;top:12mm"></div>
+      <div class="dot" style="left:18mm;top:33mm"></div>
+      <div class="dot target" style="left:137mm;top:22mm"></div>
+      <div class="arrow-line" style="left:23mm;top:14mm;width:113mm;transform:rotate(4deg)"></div>
+      <div class="arrow-line" style="left:23mm;top:35mm;width:113mm;transform:rotate(-5deg)"></div>
+      <div style="position:absolute;left:8mm;bottom:3mm;font-size:8pt;color:#5b677a">Two distant source neighborhoods</div>
+      <div style="position:absolute;right:8mm;bottom:3mm;font-size:8pt;color:#5b677a">One target value</div>
+    </div>
+
+    <div class="callout coral mt-4">
+      <strong>The safe reading:</strong> a non-zero Jacobian determinant certifies local smooth invertibility. A normalizing-flow proof must establish global bijectivity separately.
+    </div>
+    <div class="footer"><span>Jacobians and global invertibility</span><span>02 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Audit 1 - Papamakarios et al.</div>
+    <h2>A dangerous sentence inside a sound construction</h2>
+    <p>The review constructs a multivariate probability-integral transform from conditional CDFs. Read in isolation, the Jacobian sentence is too strong. Read in sequence, global invertibility has already been proved.</p>
+
+    <div class="step mt-4">
+      <div class="step-num">1</div>
+      <div>
+        <h3>Each scalar conditional CDF is strictly increasing</h3>
+        <div class="formula compact">z<sub>i</sub> = F<sub>i</sub>(x<sub>i</sub>, x<sub>&lt;i</sub>), &nbsp; &part;F<sub>i</sub>/&part;x<sub>i</sub> = p(x<sub>i</sub>|x<sub>&lt;i</sub>) &gt; 0</div>
+        <p class="small muted">Therefore, with earlier coordinates fixed, each map in x<sub>i</sub> has a global one-dimensional inverse.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h3>Triangular dependence gives a recursive global inverse</h3>
+        <div class="flow">
+          <div class="flow-box">z<sub>1</sub><br><span class="tiny muted">solve x<sub>1</sub></span></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">z<sub>2</sub>, x<sub>1</sub><br><span class="tiny muted">solve x<sub>2</sub></span></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">...</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">z<sub>D</sub>, x<sub>&lt;D</sub><br><span class="tiny muted">solve x<sub>D</sub></span></div>
+        </div>
+        <p class="small muted">This is the decisive global argument. It appears explicitly before the Jacobian conclusion.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h3>The Jacobian then certifies smoothness of that inverse</h3>
+        <div class="formula compact">det J<sub>F</sub>(x) = &prod;<sub>i</sub> p(x<sub>i</sub>|x<sub>&lt;i</sub>) = p(x) &gt; 0</div>
+        <p class="small muted">Once the global inverse exists, the inverse function theorem shows that it is differentiable and has Jacobian J<sub>F</sub><sup>-1</sup>.</p>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-4">
+      <div class="callout coral">
+        <strong>Unsafe standalone implication</strong><br>
+        <span class="small">det J != 0 everywhere &rArr; globally invertible.</span>
+      </div>
+      <div class="callout">
+        <strong>Actual proof structure</strong><br>
+        <span class="small">strict conditional monotonicity + triangular recursion &rArr; global inverse; det J != 0 &rArr; smooth inverse.</span>
+      </div>
+    </div>
+
+    <p class="tiny muted mt-4">Source: Papamakarios et al., JMLR 2021, equations (8)-(11), page 5 of the published PDF.</p>
+    <div class="footer"><span>Reading the proof in order</span><span>03 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Why the new polynomial example matters</div>
+    <h2>A constant Jacobian can still hide a global collision</h2>
+    <p class="deck">The proposed Fable/Alpoge map is striking because the failure happens for a polynomial map over C<sup>3</sup> with a constant non-zero determinant.</p>
+
+    <div class="formula">
+      F : C<sup>3</sup> &rarr; C<sup>3</sup>, &nbsp;&nbsp; det J<sub>F</sub> &equiv; -2
+    </div>
+
+    <div class="grid-3 mt-4">
+      <div class="card">
+        <span class="tag">Input A</span>
+        <div class="formula compact">(0, 0, -1/4)</div>
+      </div>
+      <div class="card">
+        <span class="tag">Input B</span>
+        <div class="formula compact">(1, -3/2, 13/2)</div>
+      </div>
+      <div class="card">
+        <span class="tag">Input C</span>
+        <div class="formula compact">(-1, 3/2, 13/2)</div>
+      </div>
+    </div>
+    <div style="text-align:center;color:var(--blue);font-size:22pt;line-height:1.1">&searr;&nbsp;&nbsp;&nbsp;&darr;&nbsp;&nbsp;&nbsp;&swarr;</div>
+    <div class="card coral" style="width:72mm;margin:0 auto;text-align:center">
+      <span class="tag bad">Same output</span>
+      <div class="formula compact">(-1/4, 0, 0)</div>
+    </div>
+
+    <div class="grid-2 mt-6">
+      <div class="card teal">
+        <h3>Locally</h3>
+        <p class="mb-0">The derivative is invertible at every point. Each input has a neighborhood mapped diffeomorphically to its image.</p>
+      </div>
+      <div class="card coral">
+        <h3>Globally</h3>
+        <p class="mb-0">At least three distinct inputs share one output. No global inverse exists.</p>
+      </div>
+    </div>
+
+    <div class="callout gold mt-4">
+      <strong>The lesson for ML is older than the example:</strong> local volume change is not global topology. The special novelty of the example is the polynomial, constant-determinant setting.
+    </div>
+    <p class="tiny muted mt-4">The displayed collision and determinant are finite algebraic identities and were independently reproduced in public symbolic checks. Broader historical and publication-level assessment is still very recent as of this note.</p>
+    <div class="footer"><span>The polynomial counterexample</span><span>04 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Audit 2 - Gresele et al. 2020</div>
+    <h2>Why our neural network is globally invertible</h2>
+    <p>The paper does not need the false implication. It builds each module from globally invertible pieces.</p>
+
+    <div class="formula large">
+      g<sub>k</sub>(z) = &sigma;<sub>k</sub>(W<sub>k</sub>z + b<sub>k</sub>)
+    </div>
+
+    <div class="grid-3 mt-4">
+      <div class="card">
+        <span class="tag good">Linear part</span>
+        <h3 class="mt-4">W<sub>k</sub> is square and nonsingular</h3>
+        <div class="formula compact">u = W<sub>k</sub>z + b<sub>k</sub></div>
+        <p class="small mb-0">Global inverse: z = W<sub>k</sub><sup>-1</sup>(u - b<sub>k</sub>).</p>
+      </div>
+      <div class="card">
+        <span class="tag good">Nonlinearity</span>
+        <h3 class="mt-4">&sigma;<sub>k</sub> is scalar and bijective</h3>
+        <div class="formula compact">y<sub>i</sub> = &sigma;<sub>k</sub>(u<sub>i</sub>)</div>
+        <p class="small mb-0">Global inverse is applied componentwise: u<sub>i</sub> = &sigma;<sub>k</sub><sup>-1</sup>(y<sub>i</sub>).</p>
+      </div>
+      <div class="card teal">
+        <span class="tag good">Whole module</span>
+        <h3 class="mt-4">Explicit inverse</h3>
+        <div class="formula compact">g<sub>k</sub><sup>-1</sup>(y) = W<sub>k</sub><sup>-1</sup>(&sigma;<sub>k</sub><sup>-1</sup>(y) - b<sub>k</sub>)</div>
+        <p class="small mb-0">This proves global bijectivity directly.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>Composition keeps the guarantee</h3>
+    <div class="flow">
+      <div class="flow-box">x</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box">g<sub>1</sub></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box">g<sub>2</sub></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box">...</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box">g<sub>L</sub></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box">z</div>
+    </div>
+    <div class="formula compact">g<sup>-1</sup> = g<sub>1</sub><sup>-1</sup> &compfn; g<sub>2</sub><sup>-1</sup> &compfn; ... &compfn; g<sub>L</sub><sup>-1</sup></div>
+
+    <div class="grid-2 mt-5">
+      <div class="callout">
+        <strong>What proves invertibility</strong><br>
+        <span class="small">The explicit inverse of every layer and closure under composition.</span>
+      </div>
+      <div class="callout gold">
+        <strong>What the log determinant does</strong><br>
+        <span class="small">It supplies local volume correction for likelihood and acts as a barrier near singular weights. It is not the global proof.</span>
+      </div>
+    </div>
+    <div class="footer"><span>Layerwise global inverses</span><span>05 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Part II - making convolution square</div>
+    <h2>A convolution is already a structured matrix</h2>
+    <p>Flatten an H x W x C tensor. If the output has the same spatial size and the same number of channels, the convolution is a square HWC x HWC linear map.</p>
+
+    <div class="matrix-stage mt-4">
+      <div>
+        <div class="tiny muted" style="text-align:center;margin-bottom:2mm">Circular 1-D kernel [a, b, c, 0, 0]</div>
+        <div class="matrix m5">
+          <span class="hi-a">a</span><span>0</span><span>0</span><span class="hi-c">c</span><span class="hi-b">b</span>
+          <span class="hi-b">b</span><span class="hi-a">a</span><span>0</span><span>0</span><span class="hi-c">c</span>
+          <span class="hi-c">c</span><span class="hi-b">b</span><span class="hi-a">a</span><span>0</span><span>0</span>
+          <span>0</span><span class="hi-c">c</span><span class="hi-b">b</span><span class="hi-a">a</span><span>0</span>
+          <span>0</span><span>0</span><span class="hi-c">c</span><span class="hi-b">b</span><span class="hi-a">a</span>
+        </div>
+      </div>
+      <div class="flow-arrow">&times;</div>
+      <div class="matrix" style="grid-template-columns:1fr">
+        <span>x<sub>0</sub></span><span>x<sub>1</sub></span><span>x<sub>2</sub></span><span>x<sub>3</sub></span><span>x<sub>4</sub></span>
+      </div>
+      <div class="flow-arrow">=</div>
+      <div class="matrix" style="grid-template-columns:1fr">
+        <span>y<sub>0</sub></span><span>y<sub>1</sub></span><span>y<sub>2</sub></span><span>y<sub>3</sub></span><span>y<sub>4</sub></span>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-5">
+      <div class="card teal">
+        <h3>Square and potentially invertible</h3>
+        <p class="mb-0">Same total number of scalars in and out. Circular padding produces a block-circulant matrix; zero padding produces a block-Toeplitz matrix.</p>
+      </div>
+      <div class="card coral">
+        <h3>Not square without compensation</h3>
+        <p class="mb-0">Stride or ordinary pooling reduces spatial size. Use an invertible rearrangement such as space-to-depth and increase channels to keep HWC constant.</p>
+      </div>
+    </div>
+
+    <div class="formula mt-5">
+      input dimension = HWC = output dimension
+    </div>
+    <p class="small muted">With C channels, each scalar entry above becomes a C x C channel-mixing block. This is the block-circulant-with-circulant-blocks structure used below.</p>
+    <div class="footer"><span>From kernels to square operators</span><span>06 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">The Fourier decomposition</div>
+    <h2>One huge determinant becomes many small ones</h2>
+    <p>Circular convolution is diagonal in spatial frequency. A 2-D DFT changes basis but does not change the determinant.</p>
+
+    <div class="flow mt-6">
+      <div class="flow-box" style="width:42mm">
+        <strong>A<sub>K</sub></strong><br>
+        <span class="tiny muted">HWC x HWC<br>block-circulant matrix</span>
+      </div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box" style="width:38mm">
+        <strong>U A<sub>K</sub> U*</strong><br>
+        <span class="tiny muted">spatial DFT basis</span>
+      </div>
+      <div class="flow-arrow">&rarr;</div>
+      <div style="width:67mm">
+        <div class="freq-grid">
+          <div class="freq">K&#770;(&omega;<sub>1</sub>)<br>C x C</div>
+          <div class="freq">K&#770;(&omega;<sub>2</sub>)<br>C x C</div>
+          <div class="freq">K&#770;(&omega;<sub>3</sub>)<br>C x C</div>
+          <div class="freq">...</div>
+          <div class="freq">K&#770;(&omega;<sub>5</sub>)<br>C x C</div>
+          <div class="freq">K&#770;(&omega;<sub>6</sub>)<br>C x C</div>
+          <div class="freq">K&#770;(&omega;<sub>7</sub>)<br>C x C</div>
+          <div class="freq">K&#770;(&omega;<sub>HW</sub>)<br>C x C</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula large mt-6">
+      log |det A<sub>K</sub>| = &sum;<sub>&omega;</sub> log |det K&#770;(&omega;)|
+    </div>
+
+    <div class="grid-3 mt-5">
+      <div class="card">
+        <span class="tag good">Invertibility</span>
+        <p class="mt-4 mb-0">A<sub>K</sub> is invertible iff every C x C frequency block K&#770;(&omega;) is nonsingular.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Inverse</span>
+        <p class="mt-4 mb-0">Invert each small K&#770;(&omega;), then apply an inverse FFT.</p>
+      </div>
+      <div class="card gold">
+        <span class="tag warn">1 x 1 case</span>
+        <p class="mt-4 mb-0">Every frequency sees the same W, so log |det A| = HW log |det W|.</p>
+      </div>
+    </div>
+
+    <div class="callout mt-6">
+      <strong>This factorization is known prior art.</strong> Periodic invertible convolutions were developed before the 2020 paper. The new candidate contribution is how to restrict the paper's relative gradient to this convolutional group.
+    </div>
+    <div class="footer"><span>Frequency-block factorization</span><span>07 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Candidate theorem - exact restricted geometry</div>
+    <h2>Project the relative gradient onto the convolution group</h2>
+    <p>Let C be the algebra of block-circulant matrices and let P<sub>C</sub> be the Frobenius projection onto it. Invertible elements of C form a matrix Lie group.</p>
+
+    <div class="card dark mt-4">
+      <div class="tiny" style="color:#9fded9;text-transform:uppercase;font-weight:800;letter-spacing:.8px">Convolutional relative-gradient identity</div>
+      <div class="formula large" style="background:#163a59;border-color:#315a7d;color:white">
+        R<sub>conv</sub> = P<sub>C</sub>(G A<sup>T</sup>) A = P<sub>C</sub>(G A<sup>T</sup>A)
+      </div>
+      <p class="small mb-0" style="color:#d8e5ef">A is the convolution matrix and G = &nabla;<sub>A</sub>L is the ordinary dense-matrix gradient.</p>
+    </div>
+
+    <div class="grid-2 mt-5">
+      <div>
+        <h3>Why the equality holds</h3>
+        <p class="small">P<sub>C</sub> averages a matrix over all simultaneous spatial translations:</p>
+        <div class="formula compact">P<sub>C</sub>(M) = (1/HW) &sum;<sub>g</sub> T<sub>g</sub> M T<sub>g</sub><sup>-1</sup></div>
+        <p class="small">Every circular convolution A commutes with translation, so projection commutes with right multiplication by A:</p>
+        <div class="formula compact">P<sub>C</sub>(M A) = P<sub>C</sub>(M) A</div>
+      </div>
+      <div>
+        <h3>What projection means statistically</h3>
+        <p class="small">A one-sample dense relative update is usually not convolutional. Its projection is exactly the same as averaging the update over every translated copy of that sample.</p>
+        <div class="flow">
+          <div class="flow-box">one sample<br><span class="tiny muted">dense update</span></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">translation<br><span class="tiny muted">group average</span></div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-box">shared<br><span class="tiny muted">kernel update</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout gold mt-5">
+      <strong>Important distinction:</strong> the unconstrained ambient update leaves the convolution family. The projected update is the exact relative gradient on the full circular-convolution subgroup.
+    </div>
+    <div class="footer"><span>The projected Lie-group update</span><span>08 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Efficient implementation</div>
+    <h2>The update is a cross-correlation, frequency by frequency</h2>
+    <p>For a linear convolutional module y = Ax and a back-propagated derivative &delta; = &part;L/&part;y:</p>
+
+    <div class="formula large">
+      G = &delta;x<sup>T</sup>, &nbsp;&nbsp; G A<sup>T</sup> = &delta;y<sup>T</sup>
+    </div>
+
+    <div class="flow mt-5">
+      <div class="flow-box" style="width:36mm"><strong>x</strong><br><span class="tiny muted">input feature map</span></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box" style="width:42mm"><strong>circular conv K</strong><br><span class="tiny muted">forward y = K * x</span></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box" style="width:36mm"><strong>y</strong><br><span class="tiny muted">output feature map</span></div>
+      <div style="width:12mm;text-align:center;color:var(--coral);font-size:18pt">&uarr;</div>
+      <div class="flow-box" style="width:30mm"><strong>&delta;</strong><br><span class="tiny muted">backprop</span></div>
+    </div>
+
+    <div class="grid-2 mt-5">
+      <div class="card">
+        <h3>Lie-algebra gradient</h3>
+        <div class="formula compact">B&#770;<sub>&omega;</sub> = (1/HW) &delta;&#770;<sub>&omega;</sub> y&#770;<sub>&omega;</sub>*</div>
+        <p class="small mb-0">This is the Fourier transform of a spatial cross-correlation.</p>
+      </div>
+      <div class="card teal">
+        <h3>Relative kernel update</h3>
+        <div class="formula compact">&Delta;K&#770;<sub>&omega;</sub> = B&#770;<sub>&omega;</sub> K&#770;<sub>&omega;</sub></div>
+        <p class="small mb-0">Add or subtract K&#770;<sub>&omega;</sub> for the log-determinant contribution, depending on the loss sign.</p>
+      </div>
+    </div>
+
+    <div class="callout mt-5">
+      <strong>Preserve the rank-one order:</strong>
+      (&delta;&#770; y&#770;*) K&#770; = &delta;&#770; (y&#770;* K&#770;). This avoids C x C matrix-matrix multiplication, exactly mirroring the computational trick in the fully connected paper.
+    </div>
+
+    <table class="mt-5">
+      <thead><tr><th>Operation</th><th>Naive flattened view</th><th>Frequency/projected view</th></tr></thead>
+      <tbody>
+        <tr><td>Store the linear map</td><td>(HWC)<sup>2</sup> entries</td><td>HWC<sup>2</sup> frequency/kernel parameters</td></tr>
+        <tr><td>Per-batch relative-gradient work</td><td>Image-sized matrix operations</td><td>O(BHWC<sup>2</sup>) + FFTs</td></tr>
+        <tr><td>Logdet gradient</td><td>Would appear to need A<sup>-T</sup></td><td>Collapses exactly to +/-K&#770;<sub>&omega;</sub></td></tr>
+      </tbody>
+    </table>
+    <div class="footer"><span>Cross-correlations replace giant matrices</span><span>09 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Reproducible experiments</div>
+    <h2>The algebraic identities survive numerical stress tests</h2>
+    <p>All checks use direct dense matrices, independent Fourier formulas, and finite differences. The script uses only the Python standard library.</p>
+
+    <div class="grid-4 mt-5">
+      <div class="metric"><span class="value">2.33e-15</span><span class="label">max determinant factorization error, 20 random trials</span></div>
+      <div class="metric"><span class="value">8.33e-17</span><span class="label">dense-vs-Fourier logdet gradient error</span></div>
+      <div class="metric"><span class="value">7.79e-15</span><span class="label">projected dense-vs-direct FFT update error</span></div>
+      <div class="metric"><span class="value">0</span><span class="label">determinant of a filter with one zero frequency</span></div>
+    </div>
+
+    <h3 class="mt-6">The geometry experiment</h3>
+    <div class="bar-row">
+      <span>1 sample</span>
+      <div class="bar-track"><div class="bar coral" style="width:97.5%"></div></div>
+      <strong>97.5%</strong>
+    </div>
+    <div class="bar-row">
+      <span>all shifts</span>
+      <div class="bar-track"><div class="bar teal" style="width:0.4%"></div></div>
+      <strong>3.5e-16</strong>
+    </div>
+    <p class="tiny muted">Relative distance of the ambient update from the circulant subspace. The tiny teal sliver represents numerical roundoff, not a visible effect.</p>
+
+    <div class="grid-2 mt-5">
+      <div class="card">
+        <h3>Single channel</h3>
+        <table>
+          <tbody>
+            <tr><td>Projected one sample vs. all translated samples</td><td class="number">3.98e-16</td></tr>
+            <tr><td>Negative-logdet update vs. -A</td><td class="number">3.16e-16</td></tr>
+            <tr><td>Energy escaping four-tap support</td><td class="number">10.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Two channels</h3>
+        <table>
+          <tbody>
+            <tr><td>One-sample distance from block-circulant</td><td class="number">91.8%</td></tr>
+            <tr><td>After averaging translations</td><td class="number">2.07e-16</td></tr>
+            <tr><td>Projection vs. translation average</td><td class="number">3.44e-16</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="formula compact mt-5" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8.7pt">
+      python3 research/convolution_relative_gradient/experiment.py
+    </div>
+    <div class="footer"><span>Direct numerical checks</span><span>10 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Where the clean theorem stops</div>
+    <h2>Boundary conditions and compact support are not details</h2>
+
+    <div class="grid-2 mt-4">
+      <div class="card teal">
+        <span class="tag good">Circular boundary</span>
+        <h3 class="mt-4">Block-circulant</h3>
+        <p>Exact DFT block diagonalization. Exact frequency determinant and projected relative gradient.</p>
+        <div class="support">
+          <span class="active"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="active"></span>
+        </div>
+        <p class="tiny muted mb-0">The edge wraps around.</p>
+      </div>
+      <div class="card coral">
+        <span class="tag bad">Zero padding</span>
+        <h3 class="mt-4">Block-Toeplitz</h3>
+        <p>The same square matrix exists, but the circular FFT determinant is wrong because the edge does not wrap.</p>
+        <div class="support">
+          <span class="active"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="tiny muted mb-0">Boundary rows have different structure.</p>
+      </div>
+    </div>
+
+    <h3 class="mt-6">Zero-padded vs. circular logdet error</h3>
+    <div class="bar-row"><span>scale 0.10</span><div class="bar-track"><div class="bar gold" style="width:1%"></div></div><strong>0.032</strong></div>
+    <div class="bar-row"><span>scale 0.25</span><div class="bar-track"><div class="bar gold" style="width:4.6%"></div></div><strong>0.254</strong></div>
+    <div class="bar-row"><span>scale 0.50</span><div class="bar-track"><div class="bar coral" style="width:28.8%"></div></div><strong>1.590</strong></div>
+    <div class="bar-row"><span>scale 0.80</span><div class="bar-track"><div class="bar coral" style="width:100%"></div></div><strong>5.529</strong></div>
+    <p class="tiny muted">Median absolute logdet error over 30 random 3 x 3 kernels at each scale on 5 x 5 inputs.</p>
+
+    <div class="divider"></div>
+    <h3>Compact support is not a Lie group</h3>
+    <div class="support" style="grid-template-columns:repeat(16,1fr)">
+      <span class="active"></span><span class="active"></span><span class="active"></span>
+      <span class="leak"></span><span class="leak"></span><span class="leak"></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span class="leak"></span><span class="leak"></span><span class="leak"></span><span class="active"></span>
+    </div>
+    <p><span class="tag good">Teal</span> original four taps &nbsp; <span class="tag warn">Gold</span> support created by the exact relative step</p>
+    <div class="callout gold">
+      Full circular kernels are closed under multiplication and inversion. A small k x k support is not. Use a constrained/projected update, or parameterize an invertible structured factorization.
+    </div>
+    <div class="footer"><span>Real limitations of the extension</span><span>11 / 12</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Conclusion and next experiment</div>
+    <h2>A blog post now; a paper only after modeling evidence</h2>
+
+    <div class="grid-2 mt-4">
+      <div class="card teal">
+        <h3>Claims supported now</h3>
+        <ul class="small">
+          <li>The local/global invertibility distinction is precise.</li>
+          <li>The two audited flow arguments establish global inverses independently of det J != 0.</li>
+          <li>The projected circular-convolution relative gradient has an exact Lie-group derivation.</li>
+          <li>The dense, Fourier, and finite-difference computations agree.</li>
+        </ul>
+      </div>
+      <div class="card gold">
+        <h3>Claims not supported yet</h3>
+        <ul class="small">
+          <li>No demonstrated likelihood or convergence advantage on real image data.</li>
+          <li>No exact compact-support or zero-padded version from this derivation alone.</li>
+          <li>No novelty claim for Fourier determinant factorization.</li>
+          <li>No basis yet for a NeurIPS-sized empirical claim.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="mt-6">The decisive next experiment</h3>
+    <div class="step mt-3"><div class="step-num">1</div><div><strong>Exact baseline:</strong> train a small density model with full circular kernels and the projected relative update.</div></div>
+    <div class="step"><div class="step-num">2</div><div><strong>Constraint test:</strong> compare compact-support projection against full-support training.</div></div>
+    <div class="step"><div class="step-num">3</div><div><strong>Boundary test:</strong> compare an invertible zero-padded factorization against the periodic model.</div></div>
+    <div class="step"><div class="step-num">4</div><div><strong>Measure:</strong> likelihood, conditioning, convergence, inverse accuracy, wall time, and visible boundary artifacts.</div></div>
+
+    <div class="callout mt-5">
+      <strong>Bottom line:</strong> the invertibility concern is resolved, and the convolutional idea has become a concrete, testable algorithm. The mathematically clean result is ready for a detailed blog post; publication potential depends on the next empirical phase.
+    </div>
+
+    <h3 class="mt-6">References</h3>
+    <div class="reference">[1] Gresele et al. (2020), <em>Relative gradient optimization of the Jacobian term in unsupervised deep learning</em>. arxiv.org/abs/2006.15090</div>
+    <div class="reference">[2] Papamakarios et al. (2021), <em>Normalizing Flows for Probabilistic Modeling and Inference</em>. jmlr.org/papers/v22/19-1028.html</div>
+    <div class="reference">[3] Hoogeboom et al. (2019), <em>Emerging Convolutions for Generative Normalizing Flows</em>. proceedings.mlr.press/v97/hoogeboom19a.html</div>
+    <div class="reference">[4] Grosse and Martens (2016), <em>A Kronecker-factored approximate Fisher matrix for convolution layers</em>. proceedings.mlr.press/v48/grosse16.html</div>
+    <div class="reference">[5] Zhang (2026), <em>Direct Consequences of the Three-Dimensional Counterexample to the Jacobian Conjecture</em>. zzhang-iu.github.io/papers/direct-consequences-jacobian/</div>
+
+    <div class="footer"><span>Conclusions and references</span><span>12 / 12</span></div>
+  </section>
+
+</body>
+</html>

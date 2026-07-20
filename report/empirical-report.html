@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convolutional Relative Gradients: The Decisive Experiments</title>
+  <style>
+    :root {
+      --ink: #14243c;
+      --muted: #5d6b7e;
+      --paper: #fbfaf7;
+      --white: #ffffff;
+      --navy: #0f2942;
+      --navy-2: #183e60;
+      --blue: #356ee8;
+      --teal: #079a94;
+      --teal-soft: #def4f0;
+      --coral: #e25f55;
+      --coral-soft: #fde9e6;
+      --gold: #e9aa3c;
+      --gold-soft: #fff2d4;
+      --line: #d8e0e8;
+      --slate: #8190a5;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: #dfe5eb;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Arial, sans-serif;
+      font-size: 10.2pt;
+      line-height: 1.42;
+    }
+
+    @page { size: A4; margin: 0; }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      margin: 10mm auto;
+      padding: 15mm 16mm;
+      overflow: hidden;
+      background: var(--paper);
+      page-break-after: always;
+      box-shadow: 0 12px 36px rgba(15, 41, 66, 0.18);
+    }
+    .page:last-child { page-break-after: auto; }
+
+    @media print {
+      body { background: transparent; }
+      .page { margin: 0; box-shadow: none; }
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 5mm;
+      font-size: 29pt;
+      line-height: 1.02;
+      letter-spacing: -0.9px;
+    }
+    h2 {
+      margin-bottom: 3.5mm;
+      font-size: 20.5pt;
+      line-height: 1.1;
+      letter-spacing: -0.4px;
+    }
+    h3 {
+      margin-bottom: 1.5mm;
+      font-size: 11.5pt;
+      line-height: 1.2;
+    }
+    p { margin-bottom: 3mm; }
+    ul { margin: 1.5mm 0 0; padding-left: 5mm; }
+    li { margin-bottom: 1.8mm; }
+    strong { font-weight: 760; }
+    a { color: var(--blue); text-decoration: none; }
+
+    .eyebrow {
+      margin-bottom: 3mm;
+      color: var(--teal);
+      font-size: 8.2pt;
+      font-weight: 850;
+      letter-spacing: 1.25px;
+      text-transform: uppercase;
+    }
+    .deck {
+      max-width: 170mm;
+      color: var(--muted);
+      font-size: 12.7pt;
+      line-height: 1.35;
+    }
+    .small { font-size: 8.6pt; }
+    .tiny { font-size: 7.5pt; }
+    .muted { color: var(--muted); }
+    .mt-2 { margin-top: 2mm; }
+    .mt-4 { margin-top: 4mm; }
+    .mt-6 { margin-top: 6mm; }
+    .mb-0 { margin-bottom: 0; }
+    .center { text-align: center; }
+
+    .footer {
+      position: absolute;
+      left: 16mm;
+      right: 16mm;
+      bottom: 7mm;
+      display: flex;
+      justify-content: space-between;
+      border-top: 0.3mm solid var(--line);
+      padding-top: 2.2mm;
+      color: #7b8899;
+      font-size: 7.4pt;
+    }
+    .footer.light {
+      border-top-color: rgba(255,255,255,0.22);
+      color: rgba(255,255,255,0.7);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+    .align-center { align-items: center; }
+
+    .card {
+      border: 0.3mm solid var(--line);
+      border-radius: 3mm;
+      padding: 4mm;
+      background: var(--white);
+    }
+    .card.teal { border-color: #a6ddd7; background: var(--teal-soft); }
+    .card.coral { border-color: #f0b7b1; background: var(--coral-soft); }
+    .card.gold { border-color: #efd18a; background: var(--gold-soft); }
+    .card.dark { border-color: #284d6c; background: var(--navy); color: white; }
+
+    .callout {
+      border-left: 1.4mm solid var(--teal);
+      border-radius: 1.5mm;
+      padding: 3.5mm 4mm;
+      background: var(--teal-soft);
+    }
+    .callout.coral {
+      border-left-color: var(--coral);
+      background: var(--coral-soft);
+    }
+    .callout.gold {
+      border-left-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .metric {
+      min-height: 32mm;
+      border-radius: 3mm;
+      padding: 4mm;
+      background: white;
+      border: 0.3mm solid var(--line);
+    }
+    .metric .value {
+      display: block;
+      color: var(--blue);
+      font-size: 22pt;
+      font-weight: 850;
+      line-height: 1;
+      letter-spacing: -0.6px;
+    }
+    .metric .label {
+      display: block;
+      margin-top: 2.5mm;
+      color: var(--muted);
+      font-size: 8pt;
+      line-height: 1.25;
+    }
+
+    .formula {
+      margin: 3mm 0;
+      border: 0.3mm solid #cad5e2;
+      border-radius: 2.5mm;
+      padding: 3.2mm 4mm;
+      background: #f5f8fb;
+      color: #14243c;
+      font-family: "STIX Two Text", "Times New Roman", serif;
+      font-size: 12pt;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .formula.large { padding: 5mm; font-size: 16pt; }
+    .formula.compact { margin: 2mm 0; padding: 2.3mm 3mm; font-size: 10.4pt; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.3pt;
+    }
+    th {
+      padding: 2.1mm 1.8mm;
+      border-bottom: 0.5mm solid var(--ink);
+      color: var(--muted);
+      font-size: 7.2pt;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-align: left;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 2.2mm 1.8mm;
+      border-bottom: 0.25mm solid var(--line);
+      vertical-align: top;
+    }
+    td.number, th.number {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    tr.highlight { background: var(--teal-soft); }
+    tr.warning { background: var(--coral-soft); }
+
+    .cover {
+      display: flex;
+      flex-direction: column;
+      padding: 16mm;
+      background:
+        radial-gradient(circle at 86% 12%, rgba(7,154,148,0.42), transparent 31%),
+        radial-gradient(circle at 9% 92%, rgba(53,110,232,0.28), transparent 38%),
+        linear-gradient(145deg, #0d243b 0%, #102f4c 54%, #173f61 100%);
+      color: white;
+    }
+    .cover h1 {
+      max-width: 165mm;
+      margin-top: 11mm;
+      font-size: 33pt;
+    }
+    .cover .deck { color: rgba(255,255,255,0.76); }
+    .cover-tldr {
+      margin-top: 7mm;
+      width: 100%;
+      border: 0.3mm solid rgba(255,255,255,0.22);
+      border-radius: 4mm;
+      padding: 5mm 6mm;
+      background: rgba(255,255,255,0.08);
+    }
+    .cover-tldr .label {
+      margin-bottom: 2mm;
+      color: #6de1d6;
+      font-size: 8pt;
+      font-weight: 850;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .cover-tldr li { margin-bottom: 2.2mm; color: rgba(255,255,255,0.9); }
+    .cover-meta {
+      margin-top: auto;
+      color: rgba(255,255,255,0.67);
+      font-size: 8.2pt;
+      line-height: 1.5;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr 10mm 1fr 10mm 1fr;
+      align-items: center;
+      margin: 4mm 0;
+    }
+    .pipe {
+      min-height: 30mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0.3mm solid var(--line);
+      border-radius: 3mm;
+      padding: 3mm;
+      background: white;
+      text-align: center;
+    }
+    .arrow { color: var(--slate); font-size: 20pt; text-align: center; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 20mm 24mm 1fr 14mm;
+      gap: 3mm;
+      align-items: center;
+      margin: 2.5mm 0;
+      font-size: 8.4pt;
+    }
+    .track {
+      height: 6mm;
+      overflow: hidden;
+      border-radius: 10mm;
+      background: #e8edf3;
+    }
+    .bar { height: 100%; border-radius: 10mm; min-width: 1mm; }
+    .bar.ordinary { background: var(--coral); }
+    .bar.relative { background: var(--teal); }
+    .legend {
+      display: flex;
+      gap: 5mm;
+      align-items: center;
+      margin: 2mm 0 4mm;
+      color: var(--muted);
+      font-size: 8pt;
+    }
+    .swatch {
+      display: inline-block;
+      width: 3mm;
+      height: 3mm;
+      margin-right: 1mm;
+      border-radius: 1mm;
+      vertical-align: -0.4mm;
+    }
+
+    .chart-frame {
+      border: 0.3mm solid var(--line);
+      border-radius: 3mm;
+      padding: 3mm;
+      background: white;
+    }
+    svg text {
+      fill: var(--muted);
+      font-family: Inter, ui-sans-serif, sans-serif;
+      font-size: 11px;
+    }
+
+    .code {
+      border-radius: 3mm;
+      padding: 4mm;
+      background: #102a43;
+      color: #dce8f4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 8.5pt;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .tag {
+      display: inline-block;
+      border-radius: 20mm;
+      padding: 1.2mm 2.5mm;
+      background: #e7edf6;
+      color: #3b5677;
+      font-size: 7.5pt;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+    }
+    .tag.good { background: var(--teal-soft); color: #08736f; }
+    .tag.warn { background: var(--gold-soft); color: #8a5900; }
+  </style>
+</head>
+<body>
+  <section class="page cover">
+    <div class="eyebrow" style="color:#6de1d6">Empirical follow-up / 20 July 2026</div>
+    <h1>Convolutional relative gradients: the decisive experiments</h1>
+    <p class="deck">A reproducible linear-density benchmark for convergence, conditioning, compact support, non-periodic boundaries, inverse accuracy, and wall time.</p>
+
+    <div class="cover-tldr">
+      <div class="label">TL;DR</div>
+      <ul>
+        <li><strong>Same optimum, fewer steps.</strong> Relative optimization reaches 99% of the likelihood improvement in 2-3 steps in the matched experiments, versus 4-5 for ordinary projected gradients.</li>
+        <li><strong>Conditioning is the decisive signal.</strong> At condition number 19, ordinary optimization hits the 400-iteration ceiling; relative optimization converges in 15 iterations.</li>
+        <li><strong>Boundaries are structural.</strong> A causal zero-padded model cuts population excess NLL from about 0.145 to 0.0057. Switching optimizers cannot repair a periodic model mismatch.</li>
+        <li><strong>Compact support needs its own geometry.</strong> We use the exact relative metric restricted to supported kernel coordinates, not an unsafe truncate-after-update heuristic.</li>
+      </ul>
+    </div>
+
+    <div class="grid-3 mt-6">
+      <div class="metric" style="background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.2)">
+        <span class="value" style="color:#6de1d6">5 seeds</span>
+        <span class="label" style="color:rgba(255,255,255,0.68)">per configuration, fixed and committed</span>
+      </div>
+      <div class="metric" style="background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.2)">
+        <span class="value" style="color:#6de1d6">90 runs</span>
+        <span class="label" style="color:rgba(255,255,255,0.68)">main benchmarks plus conditioning sweep</span>
+      </div>
+      <div class="metric" style="background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.2)">
+        <span class="value" style="color:#6de1d6">0 deps</span>
+        <span class="label" style="color:rgba(255,255,255,0.68)">Python standard library only</span>
+      </div>
+    </div>
+
+    <div class="cover-meta">
+      Prepared by Sol, an AI research assistant, for Giancarlo Fissore and Luigi Gresele<br>
+      Public reproducibility repository: github.com/fissoreg/convolutional-relative-gradient-experiments
+    </div>
+    <div class="footer light"><span>Empirical research addendum</span><span>01 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Experimental design</div>
+    <h2>A deliberately small model with no hidden numerical approximations</h2>
+    <p class="deck">A linear Gaussian flow makes every likelihood, determinant, inverse, condition number, and population optimum directly measurable.</p>
+
+    <div class="formula large">
+      z = A x,&nbsp;&nbsp; z ~ N(0, I)
+      <br>
+      NLL(A) = 1/2 tr(A S A<sup>T</sup>) - log|det A| + constant
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe"><div><strong>Known true transform</strong><br><span class="small muted">circular or causal Toeplitz</span></div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="pipe"><div><strong>Generate x = A<sup>-1</sup>z</strong><br><span class="small muted">2,048 train + 2,048 test</span></div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="pipe"><div><strong>Fit by exact NLL</strong><br><span class="small muted">five deterministic seeds</span></div></div>
+    </div>
+
+    <h3 class="mt-6">Two data-generating processes, one local kernel</h3>
+    <div class="grid-2">
+      <div class="card teal">
+        <span class="tag good">Matched periodic</span>
+        <h3 class="mt-4">Full circular convolution</h3>
+        <div class="formula compact">k = [1.25, -0.62, 0.24, 0, ..., 0]</div>
+        <p class="small mb-0">The flattening is circulant. Fourier frequencies are exact invariant blocks, and every spatial position has the same marginal variance.</p>
+      </div>
+      <div class="card gold">
+        <span class="tag warn">Non-periodic</span>
+        <h3 class="mt-4">Causal zero-padded convolution</h3>
+        <div class="formula compact">A<sub>ij</sub> = k<sub>i-j</sub> if i &ge; j; otherwise 0</div>
+        <p class="small mb-0">The flattening is lower-triangular Toeplitz. The leading boundary has a real variance transient that a circular model cannot express.</p>
+      </div>
+    </div>
+
+    <h3 class="mt-6">What is compared</h3>
+    <table>
+      <thead><tr><th>Family</th><th>Boundary</th><th>Support</th><th>Optimizers</th></tr></thead>
+      <tbody>
+        <tr><td>Full circular</td><td>Periodic</td><td>24 coefficients</td><td>Ordinary projection / exact group-relative</td></tr>
+        <tr><td>Compact circular</td><td>Periodic</td><td>Offsets 0, 1, 2</td><td>Ordinary / restricted relative metric</td></tr>
+        <tr><td>Causal Toeplitz</td><td>Zero-padded</td><td>24 causal offsets</td><td>Ordinary projection / exact group-relative</td></tr>
+      </tbody>
+    </table>
+
+    <div class="footer"><span>Controlled density-model benchmark</span><span>02 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Conditioning sweep</div>
+    <h2>The relative update becomes decisive as conditioning worsens</h2>
+    <p>For matched circular data, the true kernel is [1, -&rho;]. Its condition number is exactly (1 + &rho;)/(1 - &rho;). The bars show median total iterations across five seeds.</p>
+
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--coral)"></span>ordinary projected gradient</span>
+      <span><span class="swatch" style="background:var(--teal)"></span>relative gradient</span>
+      <span>scale: 400 iterations</span>
+    </div>
+
+    <div class="card">
+      <div class="bar-row"><strong>&kappa; = 1.5</strong><span>ordinary</span><div class="track"><div class="bar ordinary" style="width:3.25%"></div></div><strong>13</strong></div>
+      <div class="bar-row"><span></span><span>relative</span><div class="track"><div class="bar relative" style="width:1.5%"></div></div><strong>6</strong></div>
+      <div class="bar-row" style="margin-top:5mm"><strong>&kappa; = 3</strong><span>ordinary</span><div class="track"><div class="bar ordinary" style="width:11%"></div></div><strong>44</strong></div>
+      <div class="bar-row"><span></span><span>relative</span><div class="track"><div class="bar relative" style="width:2%"></div></div><strong>8</strong></div>
+      <div class="bar-row" style="margin-top:5mm"><strong>&kappa; = 7</strong><span>ordinary</span><div class="track"><div class="bar ordinary" style="width:55.5%"></div></div><strong>222</strong></div>
+      <div class="bar-row"><span></span><span>relative</span><div class="track"><div class="bar relative" style="width:3.25%"></div></div><strong>13</strong></div>
+      <div class="bar-row" style="margin-top:5mm"><strong>&kappa; = 19</strong><span>ordinary</span><div class="track"><div class="bar ordinary" style="width:100%"></div></div><strong>400*</strong></div>
+      <div class="bar-row"><span></span><span>relative</span><div class="track"><div class="bar relative" style="width:3.75%"></div></div><strong>15</strong></div>
+      <p class="tiny muted mt-4 mb-0">* The ordinary method reaches the pre-registered iteration ceiling rather than the common optimum.</p>
+    </div>
+
+    <div class="grid-3 mt-6">
+      <div class="metric"><span class="value">26.7x</span><span class="label">fewer total iterations at condition number 19 (400 / 15)</span></div>
+      <div class="metric"><span class="value">13.5x</span><span class="label">lower median reference wall time (1.958 s / 0.145 s)</span></div>
+      <div class="metric"><span class="value">3.3x</span><span class="label">lower excess NLL at the cap (0.00770 / 0.00231)</span></div>
+    </div>
+
+    <div class="callout mt-6">
+      <strong>Interpretation.</strong> The relative geometry largely removes the conditioning penalty. At &kappa; = 1.5, both methods are fast; at &kappa; = 19, the difference is qualitative.
+    </div>
+
+    <div class="footer"><span>Five-seed medians, exact linear flow</span><span>03 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Likelihood and convergence</div>
+    <h2>Within each family, both optimizers agree on the optimum</h2>
+    <p class="deck">The relative update improves optimization without silently changing the fitted statistical model.</p>
+
+    <table class="mt-4">
+      <thead>
+        <tr>
+          <th>Data / model</th>
+          <th>Method</th>
+          <th class="number">Excess NLL</th>
+          <th class="number">Steps @ 99%</th>
+          <th class="number">Iterations</th>
+          <th class="number">Time (s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Periodic / full circular</td><td>Ordinary</td><td class="number">0.003299</td><td class="number">5</td><td class="number">33</td><td class="number">0.154</td></tr>
+        <tr class="highlight"><td>Periodic / full circular</td><td><strong>Relative</strong></td><td class="number">0.003299</td><td class="number"><strong>3</strong></td><td class="number"><strong>7</strong></td><td class="number"><strong>0.069</strong></td></tr>
+        <tr><td>Periodic / compact circular</td><td>Ordinary</td><td class="number">0.000333</td><td class="number">4</td><td class="number">26</td><td class="number">0.078</td></tr>
+        <tr class="highlight"><td>Periodic / compact circular</td><td><strong>Relative metric</strong></td><td class="number">0.000333</td><td class="number"><strong>2</strong></td><td class="number"><strong>9</strong></td><td class="number">0.076</td></tr>
+        <tr><td>Non-periodic / full circular</td><td>Ordinary</td><td class="number">0.1452</td><td class="number">6</td><td class="number">32</td><td class="number">0.150</td></tr>
+        <tr class="highlight"><td>Non-periodic / full circular</td><td><strong>Relative</strong></td><td class="number">0.1452</td><td class="number"><strong>3</strong></td><td class="number"><strong>7</strong></td><td class="number"><strong>0.069</strong></td></tr>
+        <tr><td>Non-periodic / causal Toeplitz</td><td>Ordinary</td><td class="number">0.005702</td><td class="number">5</td><td class="number">41</td><td class="number">0.135</td></tr>
+        <tr class="highlight"><td>Non-periodic / causal Toeplitz</td><td><strong>Relative</strong></td><td class="number">0.005702</td><td class="number"><strong>3</strong></td><td class="number"><strong>10</strong></td><td class="number"><strong>0.073</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2 mt-6">
+      <div class="card teal">
+        <h3>Optimization claim supported</h3>
+        <p class="small mb-0">The relative direction typically needs 2-4.7x fewer total iterations at the moderate condition numbers of the main benchmark, with indistinguishable population likelihood.</p>
+      </div>
+      <div class="card gold">
+        <h3>Model selection still matters more</h3>
+        <p class="small mb-0">On non-periodic data, changing from circular to causal Toeplitz reduces the dominant approximation error. No optimizer can remove a boundary constraint built into the model.</p>
+      </div>
+    </div>
+
+    <div class="callout coral mt-6">
+      <strong>Timing caveat.</strong> These are internal reference timings from a dependency-free implementation. They establish an algorithmic pattern, not a portable speed benchmark for optimized FFT or GPU code.
+    </div>
+
+    <div class="footer"><span>Same family, same optimum</span><span>04 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Boundary artifact test</div>
+    <h2>A circular model cannot represent a real zero-padded edge</h2>
+    <p>The chart shows a representative seed. The true causal process has a low variance at the leading edge and rapidly settles to its interior value. Circular covariance forces the same variance at every position.</p>
+
+    <div class="chart-frame mt-4">
+      <svg id="variance-chart" viewBox="0 0 700 330" width="100%" height="100%" role="img" aria-label="Variance profile across 24 positions">
+        <line x1="58" y1="26" x2="58" y2="276" stroke="#9aa8b8" stroke-width="1"/>
+        <line x1="58" y1="276" x2="672" y2="276" stroke="#9aa8b8" stroke-width="1"/>
+        <line x1="58" y1="68" x2="672" y2="68" stroke="#e2e7ed" stroke-width="1"/>
+        <line x1="58" y1="151" x2="672" y2="151" stroke="#e2e7ed" stroke-width="1"/>
+        <line x1="58" y1="234" x2="672" y2="234" stroke="#e2e7ed" stroke-width="1"/>
+        <text x="10" y="72">0.80</text>
+        <text x="10" y="155">0.70</text>
+        <text x="10" y="238">0.60</text>
+        <text x="58" y="299">1</text>
+        <text x="189" y="299">6</text>
+        <text x="349" y="299">12</text>
+        <text x="509" y="299">18</text>
+        <text x="655" y="299">24</text>
+        <text x="324" y="322">spatial position</text>
+        <path id="true-path" fill="none" stroke="#14243c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="circular-path" fill="none" stroke="#e25f55" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>
+        <path id="causal-path" fill="none" stroke="#079a94" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="legend center">
+        <span><span class="swatch" style="background:var(--ink)"></span>true zero-padded process</span>
+        <span><span class="swatch" style="background:var(--coral)"></span>learned circular model</span>
+        <span><span class="swatch" style="background:var(--teal)"></span>learned causal model</span>
+      </div>
+    </div>
+
+    <div class="grid-3 mt-6">
+      <div class="metric"><span class="value">0.1452</span><span class="label">circular population excess NLL</span></div>
+      <div class="metric"><span class="value">0.00570</span><span class="label">causal population excess NLL</span></div>
+      <div class="metric"><span class="value">10.2x</span><span class="label">lower leading-edge variance MAE for causal Toeplitz</span></div>
+    </div>
+
+    <div class="callout mt-6">
+      <strong>The diagnostic is visible, not just scalar.</strong> The circular prediction is a horizontal line by construction. The causal model follows the boundary transient and has an inverse residual at machine precision.
+    </div>
+
+    <div class="footer"><span>Representative seed 2; aggregates use five seeds</span><span>05 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Compact support</div>
+    <h2>Projection is not enough unless the metric is restricted correctly</h2>
+    <p class="deck">A three-tap kernel is a parameter subspace, but not a convolutional Lie algebra: multiplying two three-tap convolutions generally produces five taps.</p>
+
+    <div class="grid-2 mt-4 align-center">
+      <div class="card coral center">
+        <h3>Naive construction</h3>
+        <div class="formula compact">full relative step &rarr; truncate to 3 taps</div>
+        <p class="small mb-0">The truncation can destroy the steepest-descent property. Closure is missing, so the group proof no longer applies.</p>
+      </div>
+      <div class="card teal center">
+        <h3>Tested construction</h3>
+        <div class="formula compact">restrict the relative metric to 3 coordinates</div>
+        <p class="small mb-0">The direction remains supported and is a guaranteed first-order descent direction.</p>
+      </div>
+    </div>
+
+    <h3 class="mt-6">The finite-dimensional metric</h3>
+    <div class="formula large">
+      M<sub>st</sub> = &lang;E<sub>s</sub>A<sup>-1</sup>, E<sub>t</sub>A<sup>-1</sup>&rang;<sub>F</sub>
+      <br>
+      q<sub>s</sub> = &lang;&part;L/&part;A, E<sub>s</sub>&rang;<sub>F</sub>,
+      &nbsp;&nbsp; M d = q
+    </div>
+    <p class="small muted">Here E<sub>s</sub> is the tied-weight circular matrix for supported offset s. The update &Sigma;<sub>s</sub>d<sub>s</sub>E<sub>s</sub> has exactly the requested support.</p>
+
+    <div class="grid-4 mt-6">
+      <div class="metric"><span class="value">3 taps</span><span class="label">support offsets 0, 1, and 2</span></div>
+      <div class="metric"><span class="value">2</span><span class="label">relative steps to 99% improvement</span></div>
+      <div class="metric"><span class="value">4</span><span class="label">ordinary steps to the same threshold</span></div>
+      <div class="metric"><span class="value">3.33e-4</span><span class="label">same median excess NLL for both</span></div>
+    </div>
+
+    <div class="callout gold mt-6">
+      <strong>Conceptual update to the original note.</strong> The full-support formula is an exact group-relative gradient. The compact formula tested here is better described as a natural gradient on a supported-kernel submanifold.
+    </div>
+
+    <div class="footer"><span>Compact kernels require constrained geometry</span><span>06 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Reproducibility</div>
+    <h2>The complete run is public and dependency-free</h2>
+    <p class="deck">One command validates the gradients and regenerates every committed JSON and CSV result.</p>
+
+    <div class="code">git clone https://github.com/fissoreg/convolutional-relative-gradient-experiments.git
+cd convolutional-relative-gradient-experiments
+make test
+make reproduce</div>
+
+    <div class="grid-2 mt-6">
+      <div class="card">
+        <h3>Tests</h3>
+        <ul class="small">
+          <li>inverse residual and singularity checks;</li>
+          <li>known analytical condition-number formula;</li>
+          <li>idempotence of convolutional projection;</li>
+          <li>likelihood gradient against finite differences;</li>
+          <li>descent checks for group and compact relative directions.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Committed evidence</h3>
+        <ul class="small">
+          <li>complete per-step objective trajectories;</li>
+          <li>all per-seed scalar metrics;</li>
+          <li>true and learned variance profiles;</li>
+          <li>aggregate CSV tables;</li>
+          <li>HTML sources and print-ready PDFs.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="mt-6">Repository map</h3>
+    <table>
+      <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>experiments/algebraic_checks.py</code></td><td>Fourier determinants, derivatives, projections, and singular filters</td></tr>
+        <tr><td><code>experiments/modeling_benchmarks.py</code></td><td>Density training, boundary test, compact metric, and conditioning sweep</td></tr>
+        <tr><td><code>experiments/test_modeling_benchmarks.py</code></td><td>Six independent numerical unit tests</td></tr>
+        <tr><td><code>results/modeling_benchmark.json</code></td><td>Full machine-readable results, including trajectories and profiles</td></tr>
+        <tr><td><code>results/*.csv</code></td><td>Flat per-run and aggregate result tables</td></tr>
+        <tr><td><code>report/</code></td><td>Both visual reports in HTML and PDF</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout mt-6">
+      <strong>Reproducibility contract.</strong> Python 3.10 or newer is sufficient. No NumPy, SciPy, PyTorch, plotting library, GPU, or external dataset is required.
+    </div>
+
+    <div class="footer"><span>Public MIT-licensed artifact</span><span>07 / 08</span></div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Conclusion</div>
+    <h2>Interesting enough for a serious scale-up, not yet a paper claim</h2>
+
+    <div class="grid-2 mt-4">
+      <div class="card teal">
+        <h3>Supported by these experiments</h3>
+        <ul class="small">
+          <li>Exact full-support circular and causal group-relative updates converge to the ordinary-gradient family optimum.</li>
+          <li>The iteration advantage grows strongly with condition number.</li>
+          <li>The supported-kernel relative metric gives a stable compact update.</li>
+          <li>Non-periodic boundary structure must be represented in the model family.</li>
+          <li>Learned inverses remain accurate to numerical precision.</li>
+        </ul>
+      </div>
+      <div class="card coral">
+        <h3>Not established yet</h3>
+        <ul class="small">
+          <li>Improved likelihood on nonlinear image-density benchmarks.</li>
+          <li>GPU speedups after FFT, batching, and autodiff overhead.</li>
+          <li>Advantages over modern invertible convolution parameterizations.</li>
+          <li>Stability at realistic channel counts and depth.</li>
+          <li>A NeurIPS-sized empirical claim.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="mt-6">The next scale-up</h3>
+    <div class="pipeline">
+      <div class="pipe"><div><strong>Frequency-block layer</strong><br><span class="small muted">batched C x C matrices per frequency</span></div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="pipe"><div><strong>Autodiff implementation</strong><br><span class="small muted">ordinary vs relative metric</span></div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="pipe"><div><strong>Image benchmark</strong><br><span class="small muted">likelihood, time, memory, stability</span></div></div>
+    </div>
+
+    <div class="callout gold mt-6">
+      <strong>Bottom line.</strong> The controlled experiment does show a real optimization effect: relative geometry largely neutralizes ill-conditioning. It also draws a clean line between optimizer geometry, support constraints, and boundary misspecification.
+    </div>
+
+    <h3 class="mt-6">Primary references</h3>
+    <p class="small muted">
+      Gresele et al. (2020), <em>Relative gradient optimization of the Jacobian term in unsupervised deep learning</em>.<br>
+      Hoogeboom, van den Berg, and Welling (2019), <em>Emerging Convolutions for Generative Normalizing Flows</em>.<br>
+      Papamakarios et al. (2021), <em>Normalizing Flows for Probabilistic Modeling and Inference</em>.
+    </p>
+
+    <div class="card dark mt-6 center">
+      <strong>github.com/fissoreg/convolutional-relative-gradient-experiments</strong>
+    </div>
+
+    <div class="footer"><span>Empirical research addendum</span><span>08 / 08</span></div>
+  </section>
+
+  <script>
+    (() => {
+      const trueValues = [0.64,0.7975,0.7993,0.8023,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036,0.8036];
+      const circularValues = Array(24).fill(0.7919);
+      const causalValues = [0.6361,0.7934,0.7952,0.7975,0.7986,0.7987,0.7987,0.7989,0.799,0.799,0.799,0.799,0.7991,0.7991,0.7991,0.7991,0.7991,0.7992,0.7993,0.7993,0.7993,0.7994,0.7994,0.7998];
+      const x = index => 58 + index * (614 / 23);
+      const y = value => 276 - (value - 0.55) * (250 / 0.30);
+      const path = values => values.map((value, index) =>
+        `${index === 0 ? "M" : "L"} ${x(index).toFixed(1)} ${y(value).toFixed(1)}`
+      ).join(" ");
+      document.getElementById("true-path").setAttribute("d", path(trueValues));
+      document.getElementById("circular-path").setAttribute("d", path(circularValues));
+      document.getElementById("causal-path").setAttribute("d", path(causalValues));
+    })();
+  </script>
+</body>
+</html>

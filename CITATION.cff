@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use these experiments, please cite the repository and the 2020 paper."
+title: "Convolutional Relative-Gradient Experiments"
+type: software
+authors:
+  - family-names: Fissore
+    given-names: Giancarlo
+  - family-names: Gresele
+    given-names: Luigi
+  - name: Sol
+    affiliation: AI research assistant
+version: 1.0.0
+date-released: 2026-07-20
+repository-code: "https://github.com/fissoreg/convolutional-relative-gradient-experiments"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Relative gradient optimization of the Jacobian term in unsupervised deep learning"
+  authors:
+    - family-names: Gresele
+      given-names: Luigi
+    - family-names: Fissore
+      given-names: Giancarlo
+    - family-names: Javaloy
+      given-names: Adrián
+    - family-names: Schölkopf
+      given-names: Bernhard
+    - family-names: Hyvärinen
+      given-names: Aapo
+  year: 2020
+  url: "https://arxiv.org/abs/2006.15090"

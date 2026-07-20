@@ -1,0 +1,156 @@
+{
+  "hypothesis_1_determinant_factorization": [
+    {
+      "channels": 1,
+      "determinant_relative_error": 8.919290655502317e-16,
+      "height": 3,
+      "logabsdet_absolute_error": 8.881784197001252e-16,
+      "matrix_dimension": 9,
+      "width": 3
+    },
+    {
+      "channels": 1,
+      "determinant_relative_error": 3.88406810507046e-16,
+      "height": 4,
+      "logabsdet_absolute_error": 0.0,
+      "matrix_dimension": 16,
+      "width": 4
+    },
+    {
+      "channels": 2,
+      "determinant_relative_error": 1.4371465142442741e-15,
+      "height": 3,
+      "logabsdet_absolute_error": 2.6645352591003757e-15,
+      "matrix_dimension": 18,
+      "width": 3
+    },
+    {
+      "channels": 2,
+      "determinant_relative_error": 4.4122049545753297e-16,
+      "height": 3,
+      "logabsdet_absolute_error": 0.0,
+      "matrix_dimension": 24,
+      "width": 4
+    }
+  ],
+  "hypothesis_1_determinant_stress_test": {
+    "maximum_determinant_relative_error": 2.326333991717999e-15,
+    "maximum_logabsdet_absolute_error": 1.7763568394002505e-15,
+    "trials": 20
+  },
+  "hypothesis_1_gradient_factorization": {
+    "direct_trace": -0.13076631814018386,
+    "direct_vs_finite_difference_abs_error": 3.660946545913646e-10,
+    "direct_vs_fourier_abs_error": 8.326672684688674e-17,
+    "finite_difference": -0.1307663177740892,
+    "fourier_sum": -0.13076631814018377
+  },
+  "hypothesis_2_boundary_conditions": {
+    "circular_direct_vs_fft_logabsdet_error": 0.0,
+    "circular_logabsdet": 8.369972482629063,
+    "periodic_fft_logabsdet": 8.369972482629063,
+    "zero_padded_direct_vs_circular_fft_logabsdet_error": 0.035354036954775125,
+    "zero_padded_logabsdet": 8.405326519583838
+  },
+  "hypothesis_2_boundary_stress_test": [
+    {
+      "maximum_logabsdet_error": 0.12398028626045732,
+      "median_logabsdet_error": 0.032196443092189775,
+      "off_center_coefficient_scale": 0.1,
+      "trials": 30
+    },
+    {
+      "maximum_logabsdet_error": 1.8459868696015347,
+      "median_logabsdet_error": 0.2539781661917819,
+      "off_center_coefficient_scale": 0.25,
+      "trials": 30
+    },
+    {
+      "maximum_logabsdet_error": 9.865214226799743,
+      "median_logabsdet_error": 1.5897880667964202,
+      "off_center_coefficient_scale": 0.5,
+      "trials": 30
+    },
+    {
+      "maximum_logabsdet_error": 13.46529165936149,
+      "median_logabsdet_error": 5.529392423701202,
+      "off_center_coefficient_scale": 0.8,
+      "trials": 30
+    }
+  ],
+  "hypothesis_3_frequency_invertibility": {
+    "absolute_determinant": 0.0,
+    "matrix_dimension": 8,
+    "matrix_rank": 7,
+    "minimum_absolute_frequency_response": 0.0,
+    "zero_frequency_count": 1
+  },
+  "hypothesis_4_multichannel_geometry": {
+    "all_shifts_distance_from_block_circulant": 2.0733723945954975e-16,
+    "project_single_sample_vs_average_all_shifts_error": 3.4439412843549946e-16,
+    "single_sample_distance_from_block_circulant": 0.9181725848010074
+  },
+  "hypothesis_4_relative_gradient_geometry": {
+    "all_cyclic_shifts_relative_gradient_distance_from_circulant": 3.5186689265752217e-16,
+    "all_shifts_projected_kernel": [
+      0.375188,
+      0.423956,
+      0.150111,
+      -0.236136,
+      -0.233697,
+      -0.213265,
+      -0.198758,
+      -0.360322,
+      -0.463383,
+      -0.356883,
+      -0.178051,
+      -0.155364,
+      -0.208509,
+      -0.097854,
+      0.128185,
+      0.559603
+    ],
+    "negative_logdet_relative_gradient_error_vs_minus_matrix": 3.161988502313148e-16,
+    "project_single_sample_vs_average_all_shifts_error": 3.982947531323361e-16,
+    "projected_dense_vs_frequency_formula_error": 7.790932667341692e-15,
+    "single_sample_projected_kernel": [
+      0.375188,
+      0.423956,
+      0.150111,
+      -0.236136,
+      -0.233697,
+      -0.213265,
+      -0.198758,
+      -0.360322,
+      -0.463383,
+      -0.356883,
+      -0.178051,
+      -0.155364,
+      -0.208509,
+      -0.097854,
+      0.128185,
+      0.559603
+    ],
+    "single_sample_relative_gradient_distance_from_circulant": 0.9749767951527446,
+    "stationary_population_kernel": [
+      0.524375,
+      0.389625,
+      -0.084375,
+      -0.228625,
+      0.0275,
+      0.0125,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.0,
+      -0.0,
+      -0.01,
+      -0.086,
+      -0.105,
+      0.457
+    ],
+    "stationary_population_relative_gradient_distance_from_circulant": 4.920768555293857e-16,
+    "stationary_population_update_energy_outside_original_support": 0.10036127113903089
+  }
+}
